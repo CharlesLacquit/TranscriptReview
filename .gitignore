@@ -76,3 +76,7 @@ huggingface/
 .env
 .env.local
 .env.*.local
+
+# Publish artifacts
+publish/
+publish.zip
