@@ -1,0 +1,42 @@
+version: "3.9"
+services:
+  api:
+    build:
+      context: ./src/TranscriptReview.Api
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5000
+      - AiService__BaseUrl=http://ai-service:8000
+      - AiService__DemoMode=false
+      - AiService__AllowFallbackOnFailure=true
+      - AllowedOrigins=http://localhost:5001
+    depends_on:
+      - ai-service
+
+  web:
+    build:
+      context: ./src/TranscriptReview.Web
+      dockerfile: Dockerfile
+    ports:
+      - "5001:5001"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5001
+      - ApiBaseUrl=http://api:5000
+    depends_on:
+      - api
+
+  ai-service:
+    build:
+      context: ./src/ai-service
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - WHISPER_MODEL_SIZE=base
+      - WHISPER_DEVICE=cpu
+      - WHISPER_COMPUTE_TYPE=int8
+      - LOG_LEVEL=INFO

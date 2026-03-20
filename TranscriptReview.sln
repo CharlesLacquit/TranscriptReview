@@ -1,0 +1,33 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TranscriptReview.Api", "src\TranscriptReview.Api\TranscriptReview.Api.csproj", "{5FA2F0C4-A8E3-4315-A3A2-B0841EB8D89E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TranscriptReview.Web", "src\TranscriptReview.Web\TranscriptReview.Web.csproj", "{7E810832-735A-4613-A3D0-B91B54C80C8A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TranscriptReview.Api.Tests", "tests\TranscriptReview.Api.Tests\TranscriptReview.Api.Tests.csproj", "{9303EBF1-1032-4D4F-808E-5CF0C03CEC5B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5FA2F0C4-A8E3-4315-A3A2-B0841EB8D89E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5FA2F0C4-A8E3-4315-A3A2-B0841EB8D89E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5FA2F0C4-A8E3-4315-A3A2-B0841EB8D89E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5FA2F0C4-A8E3-4315-A3A2-B0841EB8D89E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7E810832-735A-4613-A3D0-B91B54C80C8A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7E810832-735A-4613-A3D0-B91B54C80C8A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7E810832-735A-4613-A3D0-B91B54C80C8A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7E810832-735A-4613-A3D0-B91B54C80C8A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9303EBF1-1032-4D4F-808E-5CF0C03CEC5B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9303EBF1-1032-4D4F-808E-5CF0C03CEC5B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9303EBF1-1032-4D4F-808E-5CF0C03CEC5B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9303EBF1-1032-4D4F-808E-5CF0C03CEC5B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
