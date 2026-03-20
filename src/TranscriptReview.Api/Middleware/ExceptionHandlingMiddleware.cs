@@ -44,6 +44,10 @@ public sealed class ExceptionHandlingMiddleware
     {
         var (statusCode, title, detail) = exception switch
         {
+            Services.AiServiceUnavailableException =>
+                (StatusCodes.Status503ServiceUnavailable, "Service Unavailable",
+                    "The AI transcription service is currently unavailable. Please try again later."),
+
             InvalidOperationException ioe =>
                 (StatusCodes.Status422UnprocessableEntity, "Unprocessable Request", ioe.Message),
 

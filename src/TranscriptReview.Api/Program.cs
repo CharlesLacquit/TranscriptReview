@@ -1,4 +1,7 @@
+using Microsoft.Extensions.Http;
 using Microsoft.OpenApi.Models;
+using Polly;
+using Polly.Extensions.Http;
 using TranscriptReview.Api.Configuration;
 using TranscriptReview.Api.Middleware;
 using TranscriptReview.Api.Services;
@@ -45,6 +48,19 @@ builder.Services.Configure<AiServiceOptions>(
 builder.Services.AddScoped<IFileValidationService, FileValidationService>();
 builder.Services.AddScoped<IMediaProcessingService, MediaProcessingService>();
 builder.Services.AddTransient<ITempFileManager, TempFileManager>();
+
+// HttpClient for AI service with Polly retry
+builder.Services.AddHttpClient<IAiServiceClient, AiServiceClient>(client =>
+{
+    var opts = builder.Configuration.GetSection(AiServiceOptions.SectionName).Get<AiServiceOptions>()!;
+    client.BaseAddress = new Uri(opts.BaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(opts.TimeoutSeconds);
+})
+.AddTransientHttpErrorPolicy(p => p.WaitAndRetryAsync(2, attempt => TimeSpan.FromSeconds(Math.Pow(2, attempt))));
+
+builder.Services.AddSingleton<IDemoTranscriptProvider, DemoTranscriptProvider>();
+builder.Services.AddScoped<ITranscriptionOrchestrator, TranscriptionOrchestrator>();
+builder.Services.AddScoped<IOutputFormattingService, OutputFormattingService>();
 
 var app = builder.Build();
 
