@@ -1,0 +1,159 @@
+@page "/output"
+@using TranscriptReview.Web.Components.Shared
+@inject TranscriptionState State
+@inject IApiClient ApiClient
+@inject IJSRuntime JS
+@rendermode InteractiveServer
+
+<PageTitle>Draft Output — Transcript Review</PageTitle>
+
+@if (State.CurrentOutput is null)
+{
+    <div class="no-output">
+        <h2>No Transcript Available</h2>
+        <p>Upload a recording first to generate a draft transcript.</p>
+        <a href="/upload" class="btn btn-primary">Upload a Recording</a>
+    </div>
+}
+else
+{
+    var output = State.CurrentOutput;
+
+    <ModeBanner Mode="@output.Mode" />
+
+    <div class="output-container">
+        <div class="output-header">
+            <h1>Draft Meeting Transcript</h1>
+            <p class="draft-status">AI-Generated Draft — Requires Human Review</p>
+        </div>
+
+        <div class="card meeting-details">
+            <h2>Meeting Details</h2>
+            <dl>
+                <dt>Title</dt>
+                <dd>@output.Title</dd>
+                <dt>Date</dt>
+                <dd>@output.MeetingDate</dd>
+                <dt>Duration</dt>
+                <dd>@output.Duration</dd>
+                <dt>Speakers Identified</dt>
+                <dd>@output.SpeakerCount</dd>
+                <dt>Generated</dt>
+                <dd>@output.GeneratedAt</dd>
+                <dt>Language</dt>
+                <dd>@output.Language.ToUpperInvariant()</dd>
+            </dl>
+        </div>
+
+        <div class="card speaker-summary">
+            <h2>Speaker Summary</h2>
+            <table class="speaker-summary-table">
+                <thead>
+                    <tr>
+                        <th>Speaker</th>
+                        <th>Segments</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in output.SpeakerSummaries)
+                    {
+                        <tr>
+                            <td><SpeakerLabel Speaker="@s.Speaker" /></td>
+                            <td>@s.SegmentCount</td>
+                            <td>@(s.MostActive ? "(most active)" : "")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="disclaimer-box">@output.Disclaimer</div>
+
+        <div class="transcript">
+            <h2>Transcript</h2>
+            @foreach (var tsSection in output.Sections)
+            {
+                <div class="section-header">
+                    — Section @tsSection.SectionNumber (detected from pause at @tsSection.Timestamp) —
+                </div>
+                @foreach (var seg in tsSection.Segments)
+                {
+                    <div class="segment">
+                        <div class="segment-header">
+                            <span class="timestamp">[@FormatTimestamp(seg.Start)]</span>
+                            <SpeakerLabel Speaker="@seg.Speaker" />
+                        </div>
+                        <div class="segment-text">@seg.Text</div>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="download-actions">
+            <h2>Export</h2>
+            <div class="btn-group">
+                <button class="btn btn-primary" @onclick="DownloadMarkdown" disabled="@isDownloading">
+                    Download Markdown
+                </button>
+                <button class="btn btn-secondary" @onclick="DownloadJson" disabled="@isDownloading">
+                    Download JSON
+                </button>
+            </div>
+        </div>
+
+        <div class="disclaimer-box">@output.Disclaimer</div>
+    </div>
+}
+
+@code {
+    private bool isDownloading;
+
+    private static string FormatTimestamp(double seconds)
+    {
+        var ts = TimeSpan.FromSeconds(seconds);
+        return ts.ToString(@"hh\:mm\:ss");
+    }
+
+    private async Task DownloadMarkdown()
+    {
+        if (State.CurrentOutput is null) return;
+        isDownloading = true;
+        StateHasChanged();
+
+        try
+        {
+            var markdown = await ApiClient.ExportMarkdownAsync(State.CurrentOutput);
+            await DownloadFile("transcript.md", markdown, "text/markdown");
+        }
+        finally
+        {
+            isDownloading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task DownloadJson()
+    {
+        if (State.CurrentOutput is null) return;
+        isDownloading = true;
+        StateHasChanged();
+
+        try
+        {
+            var json = await ApiClient.ExportJsonAsync(State.CurrentOutput);
+            await DownloadFile("transcript.json", json, "application/json");
+        }
+        finally
+        {
+            isDownloading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task DownloadFile(string filename, string content, string contentType)
+    {
+        var bytes = System.Text.Encoding.UTF8.GetBytes(content);
+        await JS.InvokeVoidAsync("downloadFile", filename, Convert.ToBase64String(bytes), contentType);
+    }
+}

@@ -1,0 +1,16 @@
+@if (Mode == "demo")
+{
+    <div class="mode-banner mode-demo">
+        <strong>Demo Mode</strong> — Showing sample output. Run locally with Docker Compose for live AI processing.
+    </div>
+}
+else if (Mode == "fallback")
+{
+    <div class="mode-banner mode-fallback">
+        <strong>AI Service Unavailable</strong> — Showing sample output. Check service status.
+    </div>
+}
+
+@code {
+    [Parameter] public string Mode { get; set; } = "";
+}

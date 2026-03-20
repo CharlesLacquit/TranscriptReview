@@ -1,0 +1,17 @@
+.speaker-label {
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    display: inline-block;
+}
+
+.speaker-0 { background: #e0e0e0; color: #333; }
+.speaker-1 { background: #d4e6f1; color: #1b4f72; }
+.speaker-2 { background: #d5f5e3; color: #196f3d; }
+.speaker-3 { background: #fdebd0; color: #935116; }
+.speaker-4 { background: #e8daef; color: #6c3483; }
+.speaker-5 { background: #fadbd8; color: #922b21; }
+.speaker-6 { background: #d6eaf8; color: #21618c; }
+.speaker-7 { background: #fef9e7; color: #7d6608; }
+.speaker-8 { background: #d1f2eb; color: #0e6655; }

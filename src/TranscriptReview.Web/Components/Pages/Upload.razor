@@ -1,0 +1,148 @@
+@page "/upload"
+@inject IApiClient ApiClient
+@inject TranscriptionState State
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Upload — Transcript Review</PageTitle>
+
+<div class="upload-container">
+    <h1>Upload a Recording</h1>
+    <p class="subtitle">Upload an audio or video file to generate a draft transcript with speaker attribution.</p>
+
+    @if (isProcessing)
+    {
+        <div class="processing-overlay">
+            <div class="spinner"></div>
+            <h2>Processing your recording...</h2>
+            <p>This may take several minutes depending on the length of the recording.</p>
+            <p class="processing-detail">The file is being transcribed and speakers are being identified.</p>
+        </div>
+    }
+    else
+    {
+        <div class="upload-form">
+            <div class="form-section">
+                <h2>Select File</h2>
+                <div class="file-picker">
+                    <InputFile OnChange="OnFileSelected" accept=".mp3,.wav,.m4a,.ogg,.flac,.mp4,.mkv,.mov,.avi,.webm" />
+                </div>
+
+                @if (selectedFile is not null)
+                {
+                    <div class="file-info">
+                        <p><strong>File:</strong> @selectedFile.Name</p>
+                        <p><strong>Size:</strong> @FormatFileSize(selectedFile.Size)</p>
+                    </div>
+                }
+
+                <div class="accepted-formats">
+                    <p><strong>Accepted formats:</strong></p>
+                    <ul>
+                        <li>Audio: MP3, WAV, M4A, OGG, FLAC</li>
+                        <li>Video: MP4, MKV, MOV, AVI, WEBM</li>
+                    </ul>
+                    <p class="size-limit">Maximum file size: 2 GB</p>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Meeting Details (Optional)</h2>
+                <div class="form-group">
+                    <label for="title">Meeting Title</label>
+                    <input id="title" type="text" @bind="request.Title"
+                           placeholder="e.g., City Council Regular Meeting" />
+                </div>
+                <div class="form-group">
+                    <label for="date">Meeting Date</label>
+                    <input id="date" type="text" @bind="request.MeetingDate"
+                           placeholder="e.g., 2025-01-15 or January 15, 2025" />
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="error-message">
+                    <p>@errorMessage</p>
+                    <button class="btn btn-secondary" @onclick="ClearError">Dismiss</button>
+                </div>
+            }
+
+            <div class="form-actions">
+                <button class="btn btn-primary" @onclick="OnSubmit" disabled="@(selectedFile is null)">
+                    Generate Transcript
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private IBrowserFile? selectedFile;
+    private UploadRequest request = new();
+    private bool isProcessing;
+    private string? errorMessage;
+
+    private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".mp3", ".wav", ".m4a", ".ogg", ".flac",
+        ".mp4", ".mkv", ".mov", ".avi", ".webm"
+    };
+
+    private void OnFileSelected(InputFileChangeEventArgs e)
+    {
+        selectedFile = e.File;
+        errorMessage = null;
+
+        var extension = Path.GetExtension(selectedFile.Name);
+        if (!AllowedExtensions.Contains(extension))
+        {
+            errorMessage = $"Unsupported file format: {extension}. Please select an audio or video file.";
+            selectedFile = null;
+        }
+    }
+
+    private async Task OnSubmit()
+    {
+        if (selectedFile is null)
+        {
+            errorMessage = "Please select a file.";
+            return;
+        }
+
+        isProcessing = true;
+        errorMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            using var stream = selectedFile.OpenReadStream(maxAllowedSize: 2L * 1024 * 1024 * 1024);
+            var output = await ApiClient.SubmitTranscriptionAsync(
+                stream, selectedFile.Name, request.Title, request.MeetingDate);
+            State.CurrentOutput = output;
+            Navigation.NavigateTo("/output");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Processing failed: {ex.Message}";
+        }
+        finally
+        {
+            isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ClearError()
+    {
+        errorMessage = null;
+    }
+
+    private static string FormatFileSize(long bytes)
+    {
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:F1} KB";
+        if (bytes < 1024 * 1024 * 1024) return $"{bytes / (1024.0 * 1024):F1} MB";
+        return $"{bytes / (1024.0 * 1024 * 1024):F2} GB";
+    }
+}

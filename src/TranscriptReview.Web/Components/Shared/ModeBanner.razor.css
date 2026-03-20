@@ -1,0 +1,18 @@
+.mode-banner {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.mode-demo {
+    background-color: #e8f4fd;
+    border: 1px solid #b3d9f2;
+    color: #1a5276;
+}
+
+.mode-fallback {
+    background-color: #fef3cd;
+    border: 1px solid #ffc107;
+    color: #856404;
+}

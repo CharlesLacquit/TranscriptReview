@@ -3,29 +3,46 @@
 <PageTitle>Transcript Review</PageTitle>
 
 <div class="home-container">
-    <h1>Transcript Review</h1>
-    <p class="lead">AI-assisted draft transcript and meeting minutes generator for formal proceedings.</p>
+    <div class="hero">
+        <h1>Transcript Review</h1>
+        <p class="subtitle">AI-assisted draft transcript and meeting minutes generator for formal proceedings</p>
+    </div>
 
-    <hr />
-
-    <section class="coming-soon">
-        <h2>Upload Feature Coming Soon</h2>
+    <div class="description">
         <p>
-            The audio and video upload feature is currently under development.
-            Once available, you will be able to upload recordings of formal proceedings
-            and receive AI-generated draft transcripts and meeting minutes.
+            Transcript Review helps institutional bodies generate structured draft transcripts
+            from recorded meetings and proceedings. Upload an audio or video recording, and the
+            system produces a speaker-attributed, timestamped draft for human review.
         </p>
-    </section>
+    </div>
 
-    <section class="disclaimer">
-        <h3>Important Disclaimer</h3>
-        <div class="alert-box">
-            <p>
-                All output produced by this tool is <strong>AI-generated draft content</strong>.
-                It requires thorough human review before use in any official capacity.
-                The AI may make errors in transcription, speaker attribution, or summarisation.
-                Do not rely on this output as an accurate record without independent verification.
-            </p>
+    <div class="features">
+        <div class="feature-card">
+            <h3>Upload</h3>
+            <p>Audio or video recordings in common formats (MP3, WAV, MP4, MKV, and more).</p>
         </div>
-    </section>
+        <div class="feature-card">
+            <h3>Transcribe</h3>
+            <p>AI-powered speech-to-text with WhisperX produces timestamped transcript segments.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Identify Speakers</h3>
+            <p>Speaker diarization with pyannote.audio labels who said what.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Review &amp; Export</h3>
+            <p>Review the structured draft in-browser, then download as Markdown or JSON.</p>
+        </div>
+    </div>
+
+    <div class="cta">
+        <a href="/upload" class="btn btn-primary">Upload a Recording</a>
+    </div>
+
+    <div class="disclaimer-box">
+        <strong>Important:</strong> All output is AI-generated draft content intended to support
+        the preparation of official meeting records. Speaker labels are algorithmically assigned.
+        Content accuracy and speaker identification must be validated by a human reviewer before
+        any official or institutional use.
+    </div>
 </div>
