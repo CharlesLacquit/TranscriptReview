@@ -1,0 +1,15 @@
+# AI dependencies for Phase 3 (WhisperX transcription)
+# Install AFTER requirements.txt
+# For CPU-only (default): torch is installed via pip with the CPU wheel.
+# For CUDA support, see docs/setup-guide.md.
+
+# PyTorch CPU — installed separately to control the index URL
+# See Dockerfile for the install command pattern.
+# torch>=2.1.0
+# torchaudio>=2.1.0
+
+# WhisperX (installs faster-whisper, ctranslate2, transformers, etc.)
+whisperx==3.1.1
+
+# Phase 4: pyannote.audio (requires HuggingFace token — see setup-guide.md)
+# pyannote.audio==3.1.1
