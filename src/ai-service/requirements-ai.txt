@@ -12,4 +12,4 @@
 whisperx==3.1.1
 
 # Phase 4: pyannote.audio (requires HuggingFace token — see setup-guide.md)
-# pyannote.audio==3.1.1
+pyannote.audio==3.1.1

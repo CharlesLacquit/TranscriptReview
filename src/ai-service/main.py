@@ -8,6 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import Settings, get_settings
 from models.transcript import TranscriptResult
+from services.diarization import DiarizationService
+from services.merge import merge_transcript_with_speakers
 from services.transcription import TranscriptionService
 
 # Configure structured logging
@@ -36,6 +38,9 @@ app.add_middleware(
 # Module-level singleton for the transcription service
 _transcription_service: TranscriptionService | None = None
 
+# Module-level singleton for the diarization service
+_diarization_service: DiarizationService | None = None
+
 
 def get_transcription_service(settings: Settings) -> TranscriptionService:
     global _transcription_service
@@ -48,17 +53,28 @@ def get_transcription_service(settings: Settings) -> TranscriptionService:
     return _transcription_service
 
 
+def get_diarization_service(settings: Settings) -> DiarizationService:
+    global _diarization_service
+    if _diarization_service is None:
+        _diarization_service = DiarizationService(
+            hf_token=settings.hf_token,
+            device=settings.whisper_device,
+        )
+    return _diarization_service
+
+
 @app.get("/health")
 async def health(settings: Settings = Depends(get_settings)):
     """Returns service health status and model load state."""
     svc = get_transcription_service(settings)  # don't trigger load, just check
+    diarization_svc = _diarization_service
     return {
         "status": "healthy",
         "service": "ai-service",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "models": {
             "whisper": "loaded" if svc.is_loaded else "not_loaded",
-            "diarization": "not_loaded",  # Phase 4
+            "diarization": "loaded" if diarization_svc and diarization_svc.is_loaded else "not_loaded",
         },
     }
 
@@ -87,8 +103,25 @@ async def transcribe(
 
         logger.info("Received upload: filename=%s size=%d bytes", original_filename, len(content))
 
+        # Step 1: Transcribe
         svc = get_transcription_service(settings)
         result = svc.transcribe(tmp_path)
+
+        # Step 2: Diarize (if HF_TOKEN is configured)
+        if settings.hf_token:
+            d_svc = get_diarization_service(settings)
+            diarization = d_svc.diarize(tmp_path)
+            # Step 3: Merge
+            result = TranscriptResult(
+                segments=merge_transcript_with_speakers(result.segments, diarization.turns),
+                duration=result.duration,
+                speaker_count=diarization.speaker_count,
+                mode="live",
+                language=result.language,
+            )
+        else:
+            logger.warning("HF_TOKEN not set — skipping speaker diarization")
+
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except RuntimeError as exc:

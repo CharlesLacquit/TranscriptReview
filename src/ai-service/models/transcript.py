@@ -20,6 +20,21 @@ class TranscriptResult(BaseModel):
     language: str = "unknown"
 
 
+class SpeakerTurn(BaseModel):
+    """A speaker turn from the diarization pipeline."""
+
+    start: float
+    end: float
+    speaker: str
+
+
+class DiarizationResult(BaseModel):
+    """Result from the diarization pipeline."""
+
+    turns: list[SpeakerTurn]
+    speaker_count: int
+
+
 class TranscriptionError(BaseModel):
     """Represents an error that occurred during transcription."""
 

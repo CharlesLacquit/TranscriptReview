@@ -21,6 +21,9 @@ RUN pip install --no-cache-dir \
 # Install WhisperX
 RUN pip install --no-cache-dir whisperx==3.1.1
 
+# Install pyannote.audio for speaker diarization
+RUN pip install --no-cache-dir pyannote.audio==3.1.1
+
 # Copy application code
 COPY . .
 
