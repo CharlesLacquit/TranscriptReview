@@ -1,4 +1,7 @@
 using Microsoft.OpenApi.Models;
+using TranscriptReview.Api.Configuration;
+using TranscriptReview.Api.Middleware;
+using TranscriptReview.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +35,17 @@ builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.AddDebug();
 
+// Configuration options
+builder.Services.Configure<MediaProcessingOptions>(
+    builder.Configuration.GetSection(MediaProcessingOptions.SectionName));
+builder.Services.Configure<AiServiceOptions>(
+    builder.Configuration.GetSection(AiServiceOptions.SectionName));
+
+// Application services
+builder.Services.AddScoped<IFileValidationService, FileValidationService>();
+builder.Services.AddScoped<IMediaProcessingService, MediaProcessingService>();
+builder.Services.AddTransient<ITempFileManager, TempFileManager>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -39,6 +53,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+// Global exception handling — must be before UseCors
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseCors();
 app.MapControllers();
