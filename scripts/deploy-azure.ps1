@@ -59,6 +59,7 @@ az webapp config appsettings set `
     --name $AppName `
     --resource-group $ResourceGroup `
     --settings `
+        ASPNETCORE_ENVIRONMENT=Azure `
         HostApi=true `
         ApiBaseUrl=http://localhost:8080 `
         AiService__DemoMode=true `
