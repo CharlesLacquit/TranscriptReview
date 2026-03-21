@@ -1,4 +1,4 @@
-# AI dependencies for Phase 3 (WhisperX transcription)
+# AI dependencies (WhisperX transcription and pyannote diarization)
 # Install AFTER requirements.txt
 # For CPU-only (default): torch is installed via pip with the CPU wheel.
 # For CUDA support, see docs/setup-guide.md.
@@ -11,5 +11,5 @@
 # WhisperX (installs faster-whisper, ctranslate2, transformers, etc.)
 whisperx==3.1.1
 
-# Phase 4: pyannote.audio (requires HuggingFace token — see setup-guide.md)
+# pyannote.audio (requires HuggingFace token — see setup-guide.md)
 pyannote.audio==3.1.1

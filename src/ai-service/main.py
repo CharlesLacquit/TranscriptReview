@@ -87,7 +87,7 @@ async def transcribe(
     """
     Transcribe an audio file. Accepts WAV, MP3, M4A, OGG, or FLAC.
     Returns speaker-labeled transcript segments with timestamps.
-    Speaker labels are 'UNKNOWN' in Phase 3; diarization is added in Phase 4.
+    If HF_TOKEN is configured, speaker diarization is applied automatically.
     """
     # Determine suffix from original filename
     original_filename = file.filename or "audio"

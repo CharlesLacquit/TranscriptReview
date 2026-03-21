@@ -35,17 +35,3 @@ class DiarizationResult(BaseModel):
     speaker_count: int
 
 
-class TranscriptionError(BaseModel):
-    """Represents an error that occurred during transcription."""
-
-    error: str
-    detail: str = ""
-
-
-class HealthResponse(BaseModel):
-    """Health check response model."""
-
-    status: str
-    service: str
-    timestamp: str
-    models: dict[str, str]

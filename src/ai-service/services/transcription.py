@@ -11,8 +11,8 @@ logger = logging.getLogger(__name__)
 class TranscriptionService:
     """
     Wraps WhisperX to produce transcript segments with timestamps.
-    Speaker labels are set to "UNKNOWN" in Phase 3; Phase 4 replaces
-    them with real diarization output.
+    Speaker labels default to "UNKNOWN" and are replaced by the
+    diarization merge step when speaker diarization is enabled.
     """
 
     def __init__(self, model_size: str, device: str, compute_type: str) -> None:
@@ -115,7 +115,7 @@ class TranscriptionService:
                     start=float(seg.get("start", 0.0)),
                     end=float(seg.get("end", 0.0)),
                     text=text,
-                    speaker="UNKNOWN",  # replaced in Phase 4 by diarization
+                    speaker="UNKNOWN",  # replaced by diarization merge when enabled
                 )
             )
         return segments
