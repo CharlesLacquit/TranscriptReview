@@ -80,3 +80,6 @@ huggingface/
 # Publish artifacts
 publish/
 publish.zip
+
+# Claude Code local settings
+.claude/
