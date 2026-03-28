@@ -40,6 +40,16 @@ class TranscriptionService:
             result = self._run_transcription(model, audio)
         except (ValueError, RuntimeError):
             raise
+        except IndexError:
+            # whisperx raises IndexError when VAD finds no speech segments
+            logger.warning("No speech detected in audio file: %s", audio_path)
+            return TranscriptResult(
+                segments=[],
+                duration=0.0,
+                speaker_count=0,
+                mode="live",
+                language="unknown",
+            )
         except Exception as exc:
             raise RuntimeError(f"Transcription failed: {exc}") from exc
 

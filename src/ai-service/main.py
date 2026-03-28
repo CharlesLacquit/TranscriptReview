@@ -2,6 +2,15 @@ import numpy as np  # noqa: E402 — must patch before pyannote imports
 if not hasattr(np, "NaN"):
     np.NaN = np.nan
 
+# Patch torch.load: PyTorch 2.6 defaults weights_only=True which breaks pyannote 3.1.1
+# model loading (omegaconf types aren't in the safe globals list).
+import torch
+_orig_torch_load = torch.load
+def _patched_torch_load(*args, **kwargs):
+    kwargs["weights_only"] = False
+    return _orig_torch_load(*args, **kwargs)
+torch.load = _patched_torch_load
+
 # Patch pyannote Inference to accept 'token' kwarg (whisperx passes it, pyannote 3.1.1 doesn't accept it)
 import pyannote.audio.core.inference as _inf
 _OrigInference = _inf.Inference.__init__
