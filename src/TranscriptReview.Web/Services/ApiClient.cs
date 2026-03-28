@@ -23,6 +23,8 @@ public class ApiClient : IApiClient
         using var content = new MultipartFormDataContent();
 
         var fileContent = new StreamContent(fileStream);
+        fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
+            GetContentType(fileName));
         content.Add(fileContent, "file", fileName);
 
         if (!string.IsNullOrWhiteSpace(title))
@@ -68,6 +70,25 @@ public class ApiClient : IApiClient
         response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadAsStringAsync();
+    }
+
+    private static string GetContentType(string fileName)
+    {
+        var ext = Path.GetExtension(fileName).ToLowerInvariant();
+        return ext switch
+        {
+            ".mp3" => "audio/mpeg",
+            ".wav" => "audio/wav",
+            ".m4a" => "audio/mp4",
+            ".ogg" => "audio/ogg",
+            ".flac" => "audio/flac",
+            ".mp4" => "video/mp4",
+            ".mkv" => "video/x-matroska",
+            ".mov" => "video/quicktime",
+            ".avi" => "video/x-msvideo",
+            ".webm" => "video/webm",
+            _ => "application/octet-stream",
+        };
     }
 
     public async Task<bool> CheckHealthAsync()

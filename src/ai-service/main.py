@@ -1,3 +1,15 @@
+import numpy as np  # noqa: E402 — must patch before pyannote imports
+if not hasattr(np, "NaN"):
+    np.NaN = np.nan
+
+# Patch pyannote Inference to accept 'token' kwarg (whisperx passes it, pyannote 3.1.1 doesn't accept it)
+import pyannote.audio.core.inference as _inf
+_OrigInference = _inf.Inference.__init__
+def _patched_init(self, *args, **kwargs):
+    kwargs.pop("token", None)
+    return _OrigInference(self, *args, **kwargs)
+_inf.Inference.__init__ = _patched_init
+
 import logging
 import os
 import tempfile

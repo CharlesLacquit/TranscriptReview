@@ -2,29 +2,40 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies
+# Install system dependencies (including ffmpeg dev headers for av build)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     git \
+    pkg-config \
+    libavformat-dev \
+    libavcodec-dev \
+    libavdevice-dev \
+    libavutil-dev \
+    libswscale-dev \
+    libswresample-dev \
+    libavfilter-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Install base Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Install PyTorch CPU wheel (must precede whisperx to prevent CUDA torch being pulled in)
+# Install PyTorch 2.6 CPU
 RUN pip install --no-cache-dir \
-    torch==2.1.2 \
-    torchaudio==2.1.2 \
+    torch==2.6.0 \
+    torchaudio==2.6.0 \
     --index-url https://download.pytorch.org/whl/cpu
 
-# Install WhisperX
-RUN pip install --no-cache-dir whisperx==3.1.1
+# Install pyannote.audio 3.1.1 and matplotlib
+RUN pip install --no-cache-dir pyannote.audio==3.1.1 matplotlib
 
-# Install pyannote.audio for speaker diarization
-RUN pip install --no-cache-dir pyannote.audio==3.1.1
+# Install latest whisperx (--no-deps to prevent upgrading torch/pyannote)
+RUN pip install --no-cache-dir --no-deps "whisperx @ git+https://github.com/m-bain/whisperX.git@main"
 
-# Copy application code
+# Install whisperx runtime deps that --no-deps skipped
+RUN pip install --no-cache-dir transformers faster-whisper
+
+# Copy application code (main.py patches np.NaN and pyannote Inference for compat)
 COPY . .
 
 EXPOSE 8000

@@ -2,11 +2,8 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
-COPY TranscriptReview.Api.csproj ./
-RUN dotnet restore TranscriptReview.Api.csproj
-
 COPY . ./
-RUN dotnet publish TranscriptReview.Api.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish TranscriptReview.Api/TranscriptReview.Api.csproj -c Release -o /app/publish
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime

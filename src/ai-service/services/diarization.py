@@ -84,10 +84,16 @@ class DiarizationService:
             import torch
             from pyannote.audio import Pipeline
 
-            self._pipeline = Pipeline.from_pretrained(
-                "pyannote/speaker-diarization-3.1",
-                use_auth_token=self.hf_token,
-            )
+            try:
+                self._pipeline = Pipeline.from_pretrained(
+                    "pyannote/speaker-diarization-3.1",
+                    use_auth_token=self.hf_token,
+                )
+            except TypeError:
+                self._pipeline = Pipeline.from_pretrained(
+                    "pyannote/speaker-diarization-3.1",
+                    token=self.hf_token,
+                )
             if self.device == "cpu":
                 self._pipeline.to(torch.device("cpu"))
             logger.info("pyannote pipeline loaded.")
